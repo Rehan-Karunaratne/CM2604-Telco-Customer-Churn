@@ -1,21 +1,16 @@
-# importing standard libraries for file paths, numerical arrays, tables, and charts
+# importing all required libraries
 import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-
-# importing scikit-learn tools for splitting, cross-validation, pipelines, scaling, and encoding
 from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
-
-# importing the three exact classification algorithms required by the coursework brief
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-
 # importing evaluation metrics to measure and compare binary classification performance
 from sklearn.metrics import (
     accuracy_score,
@@ -35,25 +30,25 @@ os.makedirs(output_dir, exist_ok=True)
 sns.set_theme(style="whitegrid", palette="pastel")
 
 
-# TASK 2.1 DATA LOADING AND DATASET-LEVEL CLEANING
-print("\n" + "=" * 50)
-print("TASK 2.1 DATA LOADING AND CLEANING")
-print("=" * 50)
+# Task 2.1 Data Loading and Cleaning
+print("\n")
+print("DATA LOADING AND CLEANING")
+print("-" * 50)
 
 # building a cross-platform path to the CSV inside ReadingData
 file_path = os.path.join("ReadingData", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
-# loading the raw dataset into a pandas DataFrame
+# loading the raw dataset into a pandas dataframe
 df = pd.read_csv(file_path)
 
-# dropping 'customerID' because it is a unique random ID with zero predictive value
+# dropping customerId collumn because it is a unique random ID with zero predictive value
 df.drop(columns=["customerID"], inplace=True)
 
-# converting 'TotalCharges' from string to float; blank spaces become NaN
+# converting TotalCharges from string to float and blank spaces become NaN
 df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
-# filling the 11 NaN values with 0.0 (verified in Task 1 as tenure == 0 new customers)
+# filling the  NaN values with 0.0
 df["TotalCharges"] = df["TotalCharges"].fillna(0.0)
 
-# converting the target column 'Churn' from text ('Yes'/'No') to binary integers (1/0)
+# converting the target column 'Churn' from text to binary integers 
 df["Churn"] = df["Churn"].map({"Yes": 1, "No": 0})
 
 # separating input features (X) from the target variable (y)
@@ -64,12 +59,12 @@ print(f"Features shape (X): {X.shape}")
 print(f"Target shape (y)  : {y.shape}")
 
 
-# TASK 2.2 STRATIFIED TRAIN-TEST SPLIT
-print("\n" + "=" * 50)
-print("TASK 2.2 STRATIFIED TRAIN-TEST SPLIT (80% TRAIN / 20% TEST)")
-print("=" * 50)
+# Task 2.2 Stratified Train-Test Split
+print("\n")
+print("STRATIFIED TRAIN-TEST SPLIT (80% TRAIN / 20% TEST)")
+print("-" * 50)
 
-# splitting data into 80% training and 20% testing BEFORE scaling or encoding
+# splitting data into 80% training and 20% testing before scaling or encoding
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.20, random_state=42, stratify=y
 )
@@ -78,17 +73,17 @@ print(f"Training samples: {X_train.shape[0]} | Testing samples: {X_test.shape[0]
 
 
 
-# TASK 2.3 PREPROCESSING PIPELINE (SCALING & ONE-HOT ENCODING)
-print("\n" + "=" * 50)
-print("TASK 2.3 BUILDING PREPROCESSING PIPELINE")
-print("=" * 50)
+# Task 2.3 Building Preprocessing Pipeline
+print("\n")
+print("BUILDING PREPROCESSING PIPELINE")
+print("-" * 50)
 
 # defining the three continuous numerical columns that need feature scaling
 numerical_cols = ["tenure", "MonthlyCharges", "TotalCharges"]
-# selecting all remaining categorical columns that need One-Hot Encoding
+# selecting all remaining categorical columns that need one hot  Encoding
 categorical_cols = [col for col in X.columns if col not in numerical_cols]
 
-# combining StandardScaler (for numerical) and OneHotEncoder (for categorical) into one transformer
+# combining StandardScaler and OneHotEncoder  into one transformer
 preprocessor = ColumnTransformer(
     transformers=[
         ("num", StandardScaler(), numerical_cols),
@@ -100,7 +95,7 @@ print(f"Numerical features scaled   ({len(numerical_cols)}): {numerical_cols}")
 print(f"Categorical features encoded ({len(categorical_cols)}): {len(categorical_cols)} columns")
 
 
-# HELPER FUNCTION TO EVALUATE MODELS CONSISTENTLY
+# helper function to evaluate a fitted model on the unseen test set and return key metrics
 def evaluate_model(model, X_test_data, y_test_data, model_name, setting_name):
     # generating binary predictions (0 = Stay, 1 = Churn) on the unseen test set
     y_pred = model.predict(X_test_data)
@@ -125,10 +120,10 @@ def evaluate_model(model, X_test_data, y_test_data, model_name, setting_name):
 results_list = []
 
 
-# TASK 2.4 EXPERIMENTAL SETTING 1: BASELINE MODELS (DEFAULT HYPERPARAMETERS)
-print("\n" + "=" * 50)
-print("TASK 2.4 EXPERIMENTAL SETTING 1: BASELINE MODELS")
-print("=" * 50)
+# Task 2.4 Experimental Setting 1: Baseline Models
+print("\n")
+print("EXPERIMENTAL SETTING 1: BASELINE MODELS")
+print("-" * 50)
 
 # defining the three required classifiers using their default scikit-learn settings
 baseline_models = {
@@ -153,12 +148,12 @@ for name, clf in baseline_models.items():
         f"F1: {res['F1-Score']:.4f} | ROC-AUC: {res['ROC-AUC']:.4f}"
     )
 
-# TASK 2.5 HYPERPARAMETER TUNING (GRIDSEARCHCV) & EXPERIMENTAL SETTING 2
-print("\n" + "=" * 50)
-print("TASK 2.5 HYPERPARAMETER TUNING & SETTING 2: TUNED MODELS")
-print("=" * 50)
+# Task 2.5 Hyperparameter Tuning and Setting 2: Tuned Models
+print("\n")
+print("HYPERPARAMETER TUNING & SETTING 2: TUNED MODELS")
+print("-" * 50)
 
-# defining 5-fold stratified cross-validation so every fold keeps the 26.54% churn ratio
+# defining 5-fold stratified cross-validation so every fold keeps the previous churn ratio
 cv_strategy = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 # defining hyperparameter search grids tailored to each of the three required algorithms
@@ -212,10 +207,10 @@ for name, clf in baseline_models.items():
     # appending Setting 2 results to our master comparison list
     results_list.append(res)
 
-# TASK 2.6 FINAL COMPARISON TABLE & EVALUATION CHARTS
-print("\n" + "=" * 50)
+# Task 2.6 Final Comparison of Setting 1 (Baseline) vs Setting 2 (Tuned)
+print("\n")
 print("TASK 2.6 FINAL COMPARISON: SETTING 1 (BASELINE) VS SETTING 2 (TUNED)")
-print("=" * 50)
+print("-" * 50)
 
 # converting the results list into a clean DataFrame and dropping raw prediction arrays for display
 results_df = pd.DataFrame(results_list).drop(columns=["y_pred", "y_prob"])
@@ -278,4 +273,4 @@ plt.tight_layout()
 plt.savefig(os.path.join(output_dir, "06_roc_curves_comparison.png"), dpi=300)
 plt.close()
 
-print(f"\nTask 2 Complete! Evaluation charts saved inside '{output_dir}/'.")
+print(f"\Evaluation charts saved inside '{output_dir}/'.")
