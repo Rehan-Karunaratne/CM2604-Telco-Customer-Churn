@@ -41,7 +41,7 @@ file_path = os.path.join("ReadingData", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
 df = pd.read_csv(file_path)
 
 # dropping customerId collumn because it is a unique random ID with zero predictive value
-df.drop(columns=["customerID"], inplace=True)
+df = df.drop(columns=["customerID"])
 
 # converting TotalCharges from string to float and blank spaces become NaN
 df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
@@ -167,7 +167,7 @@ param_grids = {
     "Logistic Regression": {
         # testing regularization strength C, L1 vs L2 penalty, and balanced class weights for churn imbalance
         "classifier__C": [0.01, 0.1, 1.0, 10.0],
-        "classifier__penalty": ["l1", "l2"],
+        "classifier__l1_ratio": [0, 1],
         "classifier__solver": ["liblinear"],
         "classifier__class_weight": [None, "balanced"],
     },
@@ -273,4 +273,4 @@ plt.tight_layout()
 plt.savefig(os.path.join(output_dir, "06_roc_curves_comparison.png"), dpi=300)
 plt.close()
 
-print(f"\Evaluation charts saved inside '{output_dir}/'.")
+print(f"\nEvaluation charts saved inside '{output_dir}/'.")

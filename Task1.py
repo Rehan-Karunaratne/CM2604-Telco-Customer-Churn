@@ -76,7 +76,7 @@ print(f"Hidden missing values found in TotalCharges: {hidden_nulls}")
 # Displays those exact rows to prove they all belong to brand-new customers with tenure value of 0 
 print(df[df["TotalCharges_num"].isnull()][["customerID", "tenure", "MonthlyCharges", "TotalCharges"]])
 # Overwrites the TotalCharges column with the clean numeric version for stats and plotting
-df["TotalCharges"] = df["TotalCharges_num"]
+df["TotalCharges"] = df["TotalCharges_num"].fillna(0.0)
 # Drops the temporary helper column so the DataFrame structure stays clean
 df.drop(columns=["TotalCharges_num"], inplace=True)
 
@@ -101,6 +101,11 @@ print("-" * 50)
 num_cols = ["tenure", "MonthlyCharges", "TotalCharges"]
 # printing count, mean, std, min, quartiles, and max rounded to 2 decimal places
 print(df[num_cols].describe().round(2))
+
+print("\n")
+print("MEDIAN NUMERICAL VALUES BY CHURN")
+print("-" * 50)
+print(df.groupby("Churn")[num_cols].median().round(2))
 
 # Task 1.6 visualizing the distribution of numerical features
 print("\n")
